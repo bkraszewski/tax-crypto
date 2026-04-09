@@ -1,9 +1,31 @@
 import csv
+import os
 import re
 from datetime import datetime, timedelta
 from decimal import Decimal
+from pathlib import Path
 import requests
 import time
+
+
+def load_dotenv(path='.env'):
+    """Minimalny loader .env (bez zewnętrznych zależności).
+    Wczytuje pary KEY=VALUE do os.environ. Linie puste i zaczynające się od # są pomijane.
+    Wartości w cudzysłowach są obsługiwane. Istniejące zmienne środowiskowe nie są nadpisywane."""
+    env_path = Path(path)
+    if not env_path.exists():
+        return
+    for raw_line in env_path.read_text(encoding='utf-8').splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith('#'):
+            continue
+        if '=' not in line:
+            continue
+        key, _, value = line.partition('=')
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = value
 
 # Prosty cache dla kursów NBP { (currency, date_str): rate }
 nbp_rates_cache = {}
@@ -292,12 +314,14 @@ def calculate_tax(processed_transactions, tax_year, previous_years_carry_forward
 # Przykład użycia:
 if __name__ == "__main__":
     # Wybierz plik wejściowy:
-    # csv_file = 'krypto.csv'
-    csv_file = 'crypto2.csv'
-
-    tax_year_to_calculate = 2025
-    # poz. 38 z PIT-38 za 2024 (koszty do przeniesienia z poprzedniego roku)
-    carry_forward_from_previous_year = Decimal('5923.73')
+    # Konfiguracja czytana z .env (skopiuj .env.example -> .env i dostosuj).
+    # Domyślnie korzysta z sample.csv żeby skrypt dało się uruchomić od razu po klonie repo.
+    load_dotenv()
+    csv_file = os.environ.get('CSV_FILE', 'sample.csv')
+    tax_year_to_calculate = int(os.environ.get('TAX_YEAR', '2024'))
+    # Poz. 38 z PIT-38 za poprzedni rok (koszty do przeniesienia).
+    # Jeśli rozliczasz po raz pierwszy lub w zeszłym roku nie było strat — zostaw 0.
+    carry_forward_from_previous_year = Decimal(os.environ.get('CARRY_FORWARD', '0'))
 
     print(f"Analiza pliku: {csv_file}")
     processed_transactions = load_and_filter_transactions(csv_file)

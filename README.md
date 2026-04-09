@@ -32,13 +32,21 @@ Wymaga `requests` (do pobierania kursów NBP). Jeśli brakuje:
 pip3 install requests
 ```
 
-Przed uruchomieniem otwórz [tax_calculator.py](tax_calculator.py) (sekcja `if __name__ == "__main__":` na dole) i ustaw trzy rzeczy:
+Konfiguracja idzie przez plik `.env` (gitignorowany — Twoje realne dane nie trafią do repo). Skopiuj szablon i dostosuj:
 
-```python
-csv_file = 'crypto2.csv'                      # nazwa pliku z transakcjami
-tax_year_to_calculate = 2025                  # rok rozliczany
-carry_forward_from_previous_year = Decimal('5923.73')  # poz. 38 z poprzedniego PIT-38
+```bash
+cp .env.example .env
 ```
+
+Zawartość `.env`:
+
+```bash
+CSV_FILE=crypto2025.csv   # plik z transakcjami (raw history z Revolut)
+TAX_YEAR=2025             # rok rozliczany
+CARRY_FORWARD=0           # poz. 38 z poprzedniego PIT-38 (jeśli pierwszy raz — 0)
+```
+
+Bez `.env` skrypt domyślnie czyta `sample.csv` za rok 2024 z carry-forward = 0 (żeby dało się go uruchomić od razu po sklonowaniu repo i zobaczyć przykładowy output).
 
 ### Skąd wziąć `carry_forward_from_previous_year`
 
@@ -51,12 +59,12 @@ To **kwota z poz. 38 PIT-38 za poprzedni rok** ("Koszty uzyskania przychodów po
 Skrypt drukuje sekcję taką:
 
 ```
-Przychód (poz. 34):                                    19400.38 PLN
-Koszty poniesione w roku 2025 (poz. 35):                4371.55 PLN
-Koszty poniesione w latach ubiegłych (poz. 36):         5923.73 PLN
-Dochód (podstawa opodatkowania) (poz. 37):              9105.10 PLN
+Przychód (poz. 34):                                    12000.00 PLN
+Koszty poniesione w roku XXXX (poz. 35):                3000.00 PLN
+Koszty poniesione w latach ubiegłych (poz. 36):         2000.00 PLN
+Dochód (podstawa opodatkowania) (poz. 37):              7000.00 PLN
 Koszty do przeniesienia na kolejne lata (poz. 38):         0.00 PLN
-Podatek należny (19% dochodu):                          1729.97 PLN
+Podatek należny (19% dochodu):                          1330.00 PLN
 ```
 
 ⚠️ **Numeracja pól w skrypcie jest historyczna (wersja PIT-38(15) z lat ~2020).** W aktualnej **PIT-38(18)** dla rozliczenia za 2025 r. krypto siedzi w **poz. 36–38 (i dalej)**, nie w 34–38. Mapowanie:
@@ -74,7 +82,7 @@ Twój e-PIT po `Zatwierdź` doliczy też ewentualne PIT-8C z domów maklerskich 
 
 1. Eksportuj CSV z Revolut za cały rok podatkowy (raw transaction history, nie PnL report).
 2. Wyciągnij `poz. 38` z poprzedniego PIT-38 jako carry-forward.
-3. Edytuj 3 zmienne w `tax_calculator.py` (`csv_file`, `tax_year_to_calculate`, `carry_forward_from_previous_year`).
+3. Zaktualizuj `.env` (`CSV_FILE`, `TAX_YEAR`, `CARRY_FORWARD`).
 4. `python3 tax_calculator.py`.
 5. Przepisz dwie wartości (przychód, koszty bieżące) do Twój e-PIT, sprawdź czy carry-forward z lat ubiegłych jest pre-filled tą samą kwotą.
 6. Twój e-PIT pokaże łączny podatek (krypto + ewentualne PIT-8C). Cross-check krypto-część z outputem skryptu.
@@ -84,7 +92,7 @@ Twój e-PIT po `Zatwierdź` doliczy też ewentualne PIT-8C z domów maklerskich 
 
 Małżonkowie z dochodami z krypto rozliczają się **osobno** (nie ma wspólnego rozliczenia dla PIT-38). Najprościej:
 
-- Trzymaj osobne pliki CSV per osoba: `crypto-bartek-2025.csv`, `crypto-zona-2025.csv`.
+- Trzymaj osobne pliki CSV per osoba: `crypto-osoba1-2025.csv`, `crypto-osoba2-2025.csv`.
 - Trzymaj osobny carry-forward per osoba (każde ma własną historię poz. 38).
 - Uruchom skrypt dwa razy, podmieniając trzy zmienne na górze `__main__`.
 

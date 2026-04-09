@@ -2,13 +2,20 @@
 *.csv
 !sample.csv
 
+# Personal tax inputs (carry-forward, year, file paths)
+.env
+.env.*
+!.env.example
+
+# Claude Code local config
+.claude/
+
 # Python
 __pycache__/
 *.pyc
 *.pyo
 .venv/
 venv/
-.env
 
 # IDE
 .vscode/

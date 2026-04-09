@@ -6,7 +6,7 @@ Guidance for Claude when assisting with this project. Read this before suggestin
 
 A small Python script ([tax_calculator.py](tax_calculator.py)) that computes Polish PIT-38 crypto figures (art. 30b ust. 1a) from a Revolut transaction CSV. Output maps directly into Twój e-PIT for the user (and their spouse, who files separately).
 
-The user (`bartek`) reuses this once a year around April. Keep changes minimal and the workflow obvious — this is not a product, it's a personal tax tool.
+The user reuses this once a year around April. Keep changes minimal and the workflow obvious — this is not a product, it's a personal tax tool.
 
 ## Key invariants — do NOT break these
 
@@ -50,11 +50,11 @@ Always re-verify the current form version + field numbers via WebSearch on podat
 
 1. Confirm: which person, which tax year, which Revolut export format?
 2. If they brought a matched-lots/PnL report → ask for the raw transaction history instead.
-3. Get carry-forward from their previously filed PIT-38 (poz. 38). If first time, it's `Decimal('0')`.
-4. Update three vars at the bottom of [tax_calculator.py](tax_calculator.py):
-   - `csv_file`
-   - `tax_year_to_calculate`
-   - `carry_forward_from_previous_year`
+3. Get carry-forward from their previously filed PIT-38 (poz. 38). If first time, it's `0`.
+4. Update `.env` (gitignored) — copy `.env.example` if not present:
+   - `CSV_FILE`
+   - `TAX_YEAR`
+   - `CARRY_FORWARD`
 5. Run `python3 tax_calculator.py`.
 6. Verify form version + poz. numbers via WebSearch on podatki.gov.pl.
 7. Give the user two values to type into Twój e-PIT (przychód + koszty bieżące) plus the expected dochód/podatek as cross-check.
